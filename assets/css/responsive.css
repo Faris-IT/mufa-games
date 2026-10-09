@@ -1,0 +1,58 @@
+@media (max-width: 768px) {
+
+    .navbar-container {
+        position: relative;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        position: absolute;
+
+        top: 70px;
+        left: 0;
+        right: 0;
+
+        display: none;
+        flex-direction: column;
+
+        padding: 20px;
+
+        background: #11111a;
+
+        border-bottom: 1px solid #222;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+
+    .featured-content {
+        grid-template-columns: 1fr;
+    }
+
+    .featured-image {
+        min-height: 250px;
+    }
+
+    .featured-info {
+        padding: 30px;
+    }
+
+    .featured-info h3 {
+        font-size: 2rem;
+    }
+
+
+    .game-controls {
+        flex-direction: column;
+    }
+
+
+    .footer-content {
+        flex-direction: column;
+    }
+}
