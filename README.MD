@@ -1,21 +1,36 @@
+
 # Mufa Games
 
-Mufa Games is a web game platform containing games created by Mufa.
+A web game platform showcasing games created by Mufa.
 
-## Goals
+## Features
 
-- Showcase games created by Mufa
-- Provide playable web games
-- Build a portfolio project
-- Experiment with game development
-- Allow people to discover and play the games
+- Game catalog
+- Search and category filtering
+- Reusable game detail page
+- Game status and version information
+- Responsive layout
 
 ## Technologies
 
 - HTML
 - CSS
-- JavaScript
+- Vanilla JavaScript
+- JSON
 
-## Status
+## Run Locally
 
-In Development
+Open the project in Visual Studio Code and run it using Live Server.
+
+## Project Status
+
+The platform is under development. Individual games may not yet be playable.
+
+## Roadmap
+
+- [x] Platform foundation
+- [x] Game catalog
+- [x] Game detail template
+- [ ] Public deployment
+- [ ] First playable game
+- [ ] Future features
