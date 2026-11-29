@@ -4,7 +4,7 @@ import { getGame } from "@/lib/games";
 
 export default async function PlayPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const game = getGame(slug);
+  const game = await getGame(slug);
   if (!game) notFound();
   return (
     <div>
@@ -13,10 +13,10 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
         <h1 className="font-semibold">{game.title}</h1>
       </div>
       <iframe
-        src={game.playUrl}
+        src={game.play_url}
         title={game.title}
         allowFullScreen
-        sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+        sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups"
         className="aspect-video w-full rounded-xl border border-border bg-black"
       />
     </div>

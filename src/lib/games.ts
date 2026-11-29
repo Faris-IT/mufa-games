@@ -1,20 +1,42 @@
-// Sementara: data lokal. Fase 3 akan memindahkannya ke tabel `games` di Supabase.
+import { createClient } from "@/lib/supabase/server";
+
 export type Game = {
-  slug: string;
-  title: string;
-  description: string;
-  category: string;
-  tech: string;
-  playUrl: string; // path di /public/games/<slug>/index.html
-  status: "published" | "draft";
+  id: string; slug: string; title: string; description: string | null; developer: string | null;
+  tech: string | null; controls: string | null; version: string | null;
+  play_url: string; repo_url: string | null; categories: string[];
 };
 
-export const games: Game[] = [
-  { slug: "mufa-snack", title: "Mufa Snack", description: "Game ular klasik dengan 12 mode.", category: "Arcade", tech: "Canvas 2D", playUrl: "/games/mufa-snack/index.html", status: "published" },
-  { slug: "mufa-circuit", title: "Mufa Circuit", description: "Puzzle logika sirkuit.", category: "Puzzle", tech: "HTML/CSS/JS", playUrl: "/games/mufa-circuit/index.html", status: "published" },
-  { slug: "mufa-colony", title: "Mufa Colony", description: "Simulasi dan strategi koloni.", category: "Strategi", tech: "HTML/CSS/JS", playUrl: "/games/mufa-colony/index.html", status: "published" },
-  { slug: "mufa-arena", title: "Mufa Arena", description: "Arcade action dan survival.", category: "Action", tech: "Canvas 2D", playUrl: "/games/mufa-arena/index.html", status: "published" },
-  { slug: "mufa-velocity", title: "Mufa Velocity", description: "Balapan arcade top-down.", category: "Racing", tech: "Canvas 2D", playUrl: "/games/mufa-velocity/index.html", status: "published" },
-];
+type Row = Omit<Game, "categories"> & {
+  game_categories: { categories: { name: string } | { name: string }[] | null }[];
+};
 
-export const getGame = (slug: string) => games.find((g) => g.slug === slug);
+const SELECT =
+  "id,slug,title,description,developer,tech,controls,version,play_url,repo_url,game_categories(categories(name))";
+
+function toGame({ game_categories, ...g }: Row): Game {
+  const categories = game_categories.flatMap((gc) =>
+    gc.categories ? (Array.isArray(gc.categories) ? gc.categories : [gc.categories]).map((c) => c.name) : [],
+  );
+  return { ...g, categories };
+}
+
+export async function getGames(): Promise<Game[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("games").select(SELECT).order("created_at", { ascending: false });
+  return ((data ?? []) as unknown as Row[]).map(toGame);
+}
+
+export async function getGame(slug: string): Promise<Game | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("games").select(SELECT).eq("slug", slug).maybeSingle();
+  return data ? toGame(data as unknown as Row) : null;
+}
+
+export async function getFavoriteGames(userId: string): Promise<Game[]> {
+  const supabase = await createClient();
+  const { data: favs } = await supabase.from("user_favorites").select("game_id").eq("user_id", userId);
+  const ids = (favs ?? []).map((f) => f.game_id);
+  if (ids.length === 0) return [];
+  const { data } = await supabase.from("games").select(SELECT).in("id", ids);
+  return ((data ?? []) as unknown as Row[]).map(toGame);
+}

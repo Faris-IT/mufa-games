@@ -1,5 +1,5 @@
 import GameCard from "@/components/games/GameCard";
-import { games } from "@/lib/games";
+import { getGames } from "@/lib/games";
 
 export const metadata = { title: "Katalog Game — Mufa Games" };
 
@@ -9,13 +9,11 @@ export default async function CatalogPage({
   searchParams: Promise<{ q?: string; kategori?: string }>;
 }) {
   const { q = "", kategori = "" } = await searchParams;
-  const list = games.filter(
-    (g) =>
-      g.status === "published" &&
-      g.title.toLowerCase().includes(q.toLowerCase()) &&
-      (!kategori || g.category === kategori),
+  const all = await getGames();
+  const categories = [...new Set(all.flatMap((g) => g.categories))].sort();
+  const list = all.filter(
+    (g) => g.title.toLowerCase().includes(q.toLowerCase()) && (!kategori || g.categories.includes(kategori)),
   );
-  const categories = [...new Set(games.map((g) => g.category))];
 
   return (
     <>
@@ -31,7 +29,7 @@ export default async function CatalogPage({
         <button className="rounded-lg bg-brand px-4 py-2 text-white">Cari</button>
       </form>
       {list.length === 0 ? (
-        <p className="text-muted">Tidak ada game yang cocok.</p>
+        <p className="text-muted">{all.length === 0 ? "Belum ada game yang dipublikasikan." : "Tidak ada game yang cocok."}</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((g) => <GameCard key={g.slug} game={g} />)}
