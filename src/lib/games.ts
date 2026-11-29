@@ -32,11 +32,27 @@ export async function getGame(slug: string): Promise<Game | null> {
   return data ? toGame(data as unknown as Row) : null;
 }
 
+async function gamesByIds(ids: string[]): Promise<Game[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("games").select(SELECT).in("id", ids);
+  const byId = new Map(((data ?? []) as unknown as Row[]).map((r) => [r.id, toGame(r)]));
+  return ids.flatMap((id) => byId.get(id) ?? []); // urutan mengikuti ids
+}
+
 export async function getFavoriteGames(userId: string): Promise<Game[]> {
   const supabase = await createClient();
-  const { data: favs } = await supabase.from("user_favorites").select("game_id").eq("user_id", userId);
-  const ids = (favs ?? []).map((f) => f.game_id);
-  if (ids.length === 0) return [];
-  const { data } = await supabase.from("games").select(SELECT).in("id", ids);
-  return ((data ?? []) as unknown as Row[]).map(toGame);
+  const { data: favs } = await supabase
+    .from("user_favorites").select("game_id").eq("user_id", userId).order("created_at", { ascending: false });
+  return gamesByIds((favs ?? []).map((f) => f.game_id));
+}
+
+// Game yang terakhir dimainkan (tanpa duplikat), terbaru dulu
+export async function getRecentGames(userId: string, limit = 8): Promise<Game[]> {
+  const supabase = await createClient();
+  const { data: rows } = await supabase
+    .from("game_sessions").select("game_id").eq("user_id", userId)
+    .order("started_at", { ascending: false }).limit(50);
+  const ids = [...new Set((rows ?? []).map((r) => r.game_id))].slice(0, limit);
+  return gamesByIds(ids);
 }

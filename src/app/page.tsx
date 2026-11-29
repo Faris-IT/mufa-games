@@ -1,9 +1,16 @@
 import Link from "next/link";
 import GameCard from "@/components/games/GameCard";
-import { getGames } from "@/lib/games";
+import { getGames, getRecentGames } from "@/lib/games";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
-  const games = (await getGames()).slice(0, 8);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const [games, recent] = await Promise.all([
+    getGames().then((g) => g.slice(0, 8)),
+    user ? getRecentGames(user.id, 4) : Promise.resolve([]),
+  ]);
+
   return (
     <>
       <section className="rounded-2xl border border-border bg-surface px-6 py-14 text-center">
@@ -15,6 +22,16 @@ export default async function HomePage() {
           Jelajahi Game
         </Link>
       </section>
+
+      {recent.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl font-bold">Terakhir Dimainkan</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {recent.map((g) => <GameCard key={g.slug} game={g} />)}
+          </div>
+        </section>
+      )}
+
       <section className="mt-10">
         <h2 className="mb-4 text-xl font-bold">Game Terbaru</h2>
         {games.length === 0 ? (
