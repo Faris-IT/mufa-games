@@ -1,36 +1,19 @@
-
 # Mufa Games
 
-A web game platform showcasing games created by Mufa.
+Platform game browser full-stack: Next.js + React + TypeScript + Tailwind CSS, Supabase, Cloudflare Workers. Target biaya Rp0.
 
-## Features
-
-- Game catalog
-- Search and category filtering
-- Reusable game detail page
-- Game status and version information
-- Responsive layout
-
-## Technologies
-
-- HTML
-- CSS
-- Vanilla JavaScript
-- JSON
-
-## Run Locally
-
-Open the project in Visual Studio Code and run it using Live Server.
-
-## Project Status
-
-The platform is under development. Individual games may not yet be playable.
+## Menjalankan
+```bash
+npm install
+cp .env.example .env.local   # isi kunci Supabase (Fase 3)
+npm run dev
+```
+Taruh build game di `public/games/<slug>/index.html`, lalu daftarkan di `src/lib/games.ts`.
 
 ## Roadmap
+- [x] Fase 1 — Project Initialization (scaffold ini)
+- [~] Fase 4 — Core platform: homepage, katalog+search, detail, player (versi awal, data lokal)
+- [ ] Fase 2 UI/UX, Fase 3 Database, Fase 5 Auth, ... lihat blueprint
 
-- [x] Platform foundation
-- [x] Game catalog
-- [x] Game detail template
-- [ ] Public deployment
-- [ ] First playable game
-- [ ] Future features
+## Deploy (Cloudflare Workers)
+`npm run deploy:cf` — gunakan subdomain workers.dev, jangan aktifkan billing.
