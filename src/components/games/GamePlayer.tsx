@@ -74,7 +74,6 @@ export default function GamePlayer({ src, title, gameId, track }: Props) {
         src={src}
         title={title}
         allow="fullscreen; gamepad; autoplay"
-        allowFullScreen
         sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups"
         className="min-h-0 w-full flex-1 rounded-xl border border-border bg-black"
       />

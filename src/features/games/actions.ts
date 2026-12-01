@@ -21,6 +21,7 @@ export async function toggleFavorite(fd: FormData) {
     await supabase.from("user_favorites").delete().eq("user_id", user.id).eq("game_id", gameId.data);
   } else {
     await supabase.from("user_favorites").insert({ user_id: user.id, game_id: gameId.data });
+    await supabase.rpc("check_achievements");
   }
   revalidatePath(`/games/${slug}`);
   revalidatePath("/favorites");

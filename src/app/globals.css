@@ -10,6 +10,21 @@
   --color-accent: #22d3a6;
 }
 
+:root {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-border: #dfe3ee;
+  --color-text: #151a2b;
+  --color-muted: #5b6480;
+  --color-brand: #6a48f0;
+  --color-accent: #0d9f7a;
+  color-scheme: light;
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -18,4 +33,11 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

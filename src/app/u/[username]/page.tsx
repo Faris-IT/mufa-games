@@ -9,6 +9,11 @@ function formatDuration(totalSeconds: number) {
   return `${m} menit`;
 }
 
+type Unlocked = {
+  unlocked_at: string;
+  achievements: { name: string; icon: string | null } | { name: string; icon: string | null }[] | null;
+};
+
 export default async function PublicProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   const supabase = await createClient();
@@ -26,6 +31,19 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
   const showStats = profile.show_stats || isMe;
   const { data: statsRows } = showStats ? await supabase.rpc("profile_stats", { p_user: profile.id }) : { data: null };
   const stats = (statsRows as { total_seconds: number; games_played: number }[] | null)?.[0];
+
+  const { data: unlockedRows } = showStats
+    ? await supabase
+        .from("user_achievements")
+        .select("unlocked_at, achievements(name,icon)")
+        .eq("user_id", profile.id)
+        .not("unlocked_at", "is", null)
+        .order("unlocked_at", { ascending: false })
+        .limit(12)
+    : { data: null };
+  const badges = ((unlockedRows ?? []) as unknown as Unlocked[]).flatMap((u) =>
+    u.achievements ? (Array.isArray(u.achievements) ? u.achievements : [u.achievements]) : [],
+  );
 
   const base = 100 * (profile.level - 1) ** 2;
   const next = 100 * profile.level ** 2;
@@ -57,7 +75,24 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
           )}
         </section>
       )}
-      {isMe && <Link href="/settings" className="mt-6 inline-block text-sm text-brand">Pengaturan akun →</Link>}
+      {showStats && badges.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-sm font-semibold text-muted">Achievement</h2>
+          <ul className="flex flex-wrap gap-2">
+            {badges.map((b) => (
+              <li key={b.name} className="rounded-full border border-border bg-surface px-3 py-1 text-sm">
+                <span aria-hidden>{b.icon}</span> {b.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {isMe && (
+        <div className="mt-6 flex gap-4 text-sm">
+          <Link href="/achievements" className="text-brand">Semua achievement →</Link>
+          <Link href="/settings" className="text-brand">Pengaturan akun →</Link>
+        </div>
+      )}
     </article>
   );
 }
