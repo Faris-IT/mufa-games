@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Props = { src: string; title: string; gameId: string; track: boolean };
+type Props = { src: string; title: string; gameId: string; slug: string; track: boolean };
+type Result = { ok: boolean; data: unknown };
 
-export default function GamePlayer({ src, title, gameId, track }: Props) {
+export default function GamePlayer({ src, title, gameId, slug, track }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);
   const [canFull, setCanFull] = useState(false);
 
@@ -16,6 +18,54 @@ export default function GamePlayer({ src, title, gameId, track }: Props) {
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  // Jembatan SDK: game (iframe) <-> platform lewat postMessage.
+  // Hanya pesan dari iframe ini DAN dari origin URL game yang diterima.
+  useEffect(() => {
+    let allowed: string;
+    try {
+      allowed = new URL(src).origin;
+    } catch {
+      return;
+    }
+
+    const call = async (action: string, payload: unknown): Promise<Result> => {
+      try {
+        const res = await fetch("/api/sdk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gameId, action, payload }),
+        });
+        return { ok: res.ok, data: await res.json().catch(() => ({})) };
+      } catch {
+        return { ok: false, data: { error: "network" } };
+      }
+    };
+
+    const onMessage = async (e: MessageEvent) => {
+      const win = frame.current?.contentWindow;
+      if (!win || e.source !== win || e.origin !== allowed) return;
+      const m = e.data as { mufa?: number; id?: unknown; action?: unknown; payload?: unknown } | null;
+      if (!m || m.mufa !== 1 || typeof m.id !== "string" || typeof m.action !== "string") return;
+
+      let result: Result;
+      if (m.action === "init") {
+        const requested = (m.payload as { gameId?: string } | undefined)?.gameId;
+        if (requested !== slug) {
+          result = { ok: false, data: { error: "game_id_mismatch", expected: slug } };
+        } else {
+          const r = await call("profile", {});
+          result = { ok: r.ok, data: { player: r.data } };
+        }
+      } else {
+        result = await call(m.action, m.payload ?? {});
+      }
+      win.postMessage({ mufa: 1, id: m.id, ok: result.ok, data: result.data }, allowed);
+    };
+
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [src, gameId, slug]);
 
   // Pencatatan waktu bermain (hanya untuk pengguna yang login)
   useEffect(() => {
@@ -71,6 +121,7 @@ export default function GamePlayer({ src, title, gameId, track }: Props) {
         </div>
       )}
       <iframe
+        ref={frame}
         src={src}
         title={title}
         allow="fullscreen; gamepad; autoplay"

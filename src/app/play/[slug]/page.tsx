@@ -17,10 +17,10 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
         <Link href={`/games/${game.slug}`} className="text-sm text-muted hover:text-text">← Kembali</Link>
         <h1 className="font-semibold">{game.title}</h1>
       </div>
-      <GamePlayer src={game.play_url} title={game.title} gameId={game.id} track={!!user} />
+      <GamePlayer src={game.play_url} title={game.title} gameId={game.id} slug={game.slug} track={!!user} />
       {!user && (
         <p className="mt-3 text-sm text-muted">
-          <Link href="/login" className="text-brand">Masuk</Link> agar waktu bermain dan XP-mu tersimpan.
+          <Link href="/login" className="text-brand">Masuk</Link> agar waktu bermain, skor, dan XP-mu tersimpan.
         </p>
       )}
     </div>

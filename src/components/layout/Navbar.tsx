@@ -15,6 +15,7 @@ export default async function Navbar() {
 
   const links = [
     { href: "/games", label: "Game" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/achievements", label: "Achievement" },
     ...(user ? [{ href: "/favorites", label: "Favorit" }] : []),
     { href: "/about", label: "Tentang" },
@@ -28,7 +29,7 @@ export default async function Navbar() {
           Mufa<span className="text-accent">Games</span>
         </Link>
 
-        <ul className="hidden items-center gap-6 text-sm text-muted md:flex">
+        <ul className="hidden items-center gap-5 text-sm text-muted md:flex">
           {links.map((l) => (
             <li key={l.href}><Link href={l.href} className="hover:text-text">{l.label}</Link></li>
           ))}

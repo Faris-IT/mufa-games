@@ -19,6 +19,7 @@ const gameSchema = z.object({
   play_url: httpUrl,
   repo_url: z.union([z.literal(""), httpUrl]),
   status: z.enum(["draft", "published", "archived"]),
+  score_max: z.string().trim().regex(/^\d{0,15}$/, "Batas skor harus berupa angka bulat positif"),
 });
 
 export async function saveGame(_: FormState, fd: FormData): Promise<FormState> {
@@ -28,12 +29,15 @@ export async function saveGame(_: FormState, fd: FormData): Promise<FormState> {
   if (!p.success) return { error: p.error.issues[0].message };
   const { supabase, user } = admin;
   const { id, ...v } = p.data;
+  const scoreMax = Number(v.score_max);
   const row = {
     slug: v.slug, title: v.title, status: v.status,
     description: n(v.description), developer: n(v.developer), tech: n(v.tech),
     controls: n(v.controls), version: n(v.version), play_url: v.play_url, repo_url: n(v.repo_url),
     is_featured: fd.get("is_featured") === "on",
     supports_cloud_save: fd.get("supports_cloud_save") === "on",
+    leaderboard_trusted: fd.get("leaderboard_trusted") === "on",
+    score_max: scoreMax > 0 ? scoreMax : null,
   };
 
   let gameId = id;
@@ -53,10 +57,10 @@ export async function saveGame(_: FormState, fd: FormData): Promise<FormState> {
   }
   await supabase.from("admin_logs").insert({
     admin_id: user.id, action: id ? "game.update" : "game.create", target_table: "games", target_id: gameId,
-    details: { slug: row.slug, status: row.status },
+    details: { slug: row.slug, status: row.status, leaderboard_trusted: row.leaderboard_trusted },
   });
 
-  revalidatePath("/"); revalidatePath("/games"); revalidatePath("/admin/games");
+  revalidatePath("/"); revalidatePath("/games"); revalidatePath("/admin/games"); revalidatePath("/leaderboard");
   if (!id) redirect(`/admin/games/${gameId}`);
   return { message: "Game tersimpan." };
 }

@@ -8,6 +8,7 @@ type G = {
   id: string; slug: string; title: string; description: string | null; developer: string | null;
   tech: string | null; controls: string | null; version: string | null; play_url: string;
   repo_url: string | null; status: string; is_featured: boolean; supports_cloud_save: boolean;
+  leaderboard_trusted: boolean; score_max: number | null;
 };
 
 export default function GameForm({ game, categories, selected }: {
@@ -19,7 +20,7 @@ export default function GameForm({ game, categories, selected }: {
       {game && <input type="hidden" name="id" value={game.id} />}
       <Message state={state} />
       <Field label="Judul" name="title" defaultValue={game?.title} required maxLength={80} />
-      <Field label="Slug (URL)" name="slug" defaultValue={game?.slug} required hint="Huruf kecil, angka, dan -. Contoh: mufa-snack" />
+      <Field label="Slug (URL)" name="slug" defaultValue={game?.slug} required hint="Huruf kecil, angka, dan -. Dipakai juga sebagai gameId di SDK. Contoh: mufa-snack" />
       <label className="block text-sm">
         <span className="mb-1 block text-muted">Deskripsi</span>
         <textarea name="description" defaultValue={game?.description ?? ""} rows={3} maxLength={1000}
@@ -49,8 +50,19 @@ export default function GameForm({ game, categories, selected }: {
           <Check key={c.id} name="categories" label={c.name} value={c.id} defaultChecked={selected.includes(c.id)} />
         ))}
       </fieldset>
+      <fieldset className="space-y-3 rounded-xl border border-border p-4">
+        <legend className="px-1 text-sm text-muted">Integrasi SDK</legend>
+        <Check name="supports_cloud_save" label="Mendukung cloud save" defaultChecked={game?.supports_cloud_save} />
+        <Check name="leaderboard_trusted" label="Leaderboard tepercaya (skor tampil di peringkat publik)" defaultChecked={game?.leaderboard_trusted} />
+        <Field label="Batas skor maksimal (opsional)" name="score_max" type="number"
+          defaultValue={game?.score_max ? String(game.score_max) : ""}
+          hint="Skor di atas batas ini ditolak server. Isi sesuai skor tertinggi yang wajar di game ini." />
+        <p className="text-xs text-muted">
+          Centang &quot;tepercaya&quot; hanya jika kamu yakin skor game ini sulit dimanipulasi. Skor dari game yang tidak
+          tepercaya tetap disimpan tetapi tidak tampil di leaderboard.
+        </p>
+      </fieldset>
       <Check name="is_featured" label="Game unggulan" defaultChecked={game?.is_featured} />
-      <Check name="supports_cloud_save" label="Mendukung cloud save" defaultChecked={game?.supports_cloud_save} />
       <Submit>{game ? "Simpan perubahan" : "Buat game"}</Submit>
     </form>
   );

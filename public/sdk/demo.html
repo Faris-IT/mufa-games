@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo SDK Mufa Games</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b0d14;color:#e8ebf5;margin:0;padding:16px;display:grid;gap:12px;justify-items:center;text-align:center}
+  button{background:#7c5cff;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer}
+  button.alt{background:#232a3d;padding:8px 12px;font-size:14px}
+  #score{font-size:56px;font-weight:800}
+  pre{background:#141824;padding:10px;border-radius:10px;width:100%;max-width:520px;box-sizing:border-box;overflow:auto;text-align:left;font-size:12px;min-height:80px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+  <h1>Demo SDK Mufa Games</h1>
+  <div id="who">Menghubungkan…</div>
+  <div id="score">0</div>
+  <button id="click">Klik!</button>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+    <button class="alt" id="submit">Kirim skor</button>
+    <button class="alt" id="save">Simpan</button>
+    <button class="alt" id="load">Muat</button>
+    <button class="alt" id="ach">Buka achievement</button>
+    <button class="alt" id="lb">Leaderboard</button>
+  </div>
+  <pre id="log">Hasil panggilan SDK tampil di sini.</pre>
+
+  <script src="/sdk/mufa-games-sdk.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let score = 0, mufa = null;
+    const log = (label, v) => { $("log").textContent = label + ":\n" + JSON.stringify(v, null, 2); };
+    const run = (label, fn) => fn().then((v) => log(label, v), (e) => log(label + " (gagal)", e.message));
+
+    MufaGames.init({ gameId: "sdk-demo" })
+      .then((m) => { mufa = m; return m.player.getProfile(); })
+      .then(
+        (p) => { $("who").textContent = p.authenticated ? "Pemain: @" + p.username + " (level " + p.level + ")" : "Belum login / mode offline"; },
+        (e) => { $("who").textContent = "Gagal init: " + e.message; }
+      );
+
+    $("click").onclick = () => { score++; $("score").textContent = score; };
+    $("submit").onclick = () => run("scores.submit", () => mufa.scores.submit({ score }));
+    $("save").onclick = () => run("save.set", () => mufa.save.set("score", score));
+    $("load").onclick = () => run("save.get", () => mufa.save.get("score").then((v) => {
+      if (typeof v === "number") { score = v; $("score").textContent = v; }
+      return v;
+    }));
+    $("ach").onclick = () => run("achievements.unlock", () => mufa.achievements.unlock("sdk-demo-first-click"));
+    $("lb").onclick = () => run("leaderboards.get", () => mufa.leaderboards.get({ period: "all_time", limit: 5 }));
+  </script>
+</body>
+</html>
